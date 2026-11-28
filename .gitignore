@@ -1,0 +1,12 @@
+# binários e saídas locais
+bin/
+demo/
+saida/
+*.exe
+*.test
+coverage.out
+# editor/SO
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

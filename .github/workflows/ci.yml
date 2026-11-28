@@ -1,0 +1,64 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        if: runner.os == 'Linux'
+        run: test -z "$(gofmt -l .)"
+      - run: go vet ./...
+      - run: go test -count=1 ./...
+      - name: testes com detector de corrida
+        if: runner.os == 'Linux'
+        run: go test -race -count=1 ./...
+
+  windows-exe:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: compilar rtc-lote.exe
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          mkdir -p bin
+          go build -trimpath -ldflags "-s -w -X main.versao=${GITHUB_REF_NAME}" -o bin/rtc-lote.exe ./cmd/rtc-lote
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rtc-lote-windows-amd64
+          path: bin/rtc-lote.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows-exe
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: rtc-lote-windows-amd64
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: rtc-lote.exe
