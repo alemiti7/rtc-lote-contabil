@@ -255,9 +255,8 @@ A mesma `-semente` gera sempre os mesmos arquivos. De propósito, entram:
 
 - Os formatos de entrada e saída foram conferidos com o **código-fonte** do repositório oficial
   (release 1.7.3) e com a sua documentação; os testes incluem um recorte de resposta oficial como fixture.
-- Os testes automatizados rodam contra o **simulador**; **este projeto ainda não foi executado contra o
-  motor oficial** (exige Java 25 e a geração do banco). Antes de usar em produção, rode o `processar`
-  apontando para a calculadora oficial e compare.
+- Os testes automatizados rodam contra o **simulador**. Antes de usar em produção, rode o `processar`
+  apontando para a calculadora oficial e compare (veja [Validação contra o motor oficial](#validação-contra-o-motor-oficial)).
 - Os dados de demonstração são de **2026** (CBS 0,9% e IBS 0,1%). Competências de 2027+ funcionam com `-aliquotas`,
   mas as tabelas oficiais têm versões de `cClassTrib` com vigência a partir de 2027, então os produtos do
   gerador precisam ser revistos para esse ano. As alíquotas de `aliquotas-2027-exemplo.csv` são as do exemplo
@@ -265,6 +264,36 @@ A mesma `-semente` gera sempre os mesmos arquivos. De propósito, entram:
 - Ainda não há entrada de Imposto Seletivo (o total devolvido é lido e somado, se existir), nem
   créditos, compra governamental ou geração/validação de XML.
 - A data do fato gerador é enviada às 12:00 (-03:00).
+
+## Validação contra o motor oficial
+
+Executado em **29/11/2026** contra a calculadora oficial da Receita Federal
+([ReceitaFederal/calculadora-rtc-regime-regular](https://github.com/ReceitaFederal/calculadora-rtc-regime-regular)),
+**versão 1.7.3**, rodando localmente com **Java 25** em `http://localhost:8080/api`.
+
+Resultado da demonstração:
+
+| Indicador | Valor |
+|---|---|
+| Itens calculados | 196 |
+| Itens inconsistentes | 9 |
+| Linhas rejeitadas | 5 |
+| CBS total | 5.531,28 |
+| IBS total | 614,65 |
+| Operações conferidas | 71 |
+| Operações divergentes | 0 |
+
+Como reproduzir:
+
+1. Suba a calculadora oficial localmente (perfil offline), em `http://localhost:8080/api`.
+2. Confira a conexão com o motor:
+   ```powershell
+   rtc-lote verificar
+   ```
+3. Rode a demonstração:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File .\scripts\demo.ps1
+   ```
 
 ## Estrutura
 
