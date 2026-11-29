@@ -311,3 +311,5 @@ Em ordem aproximada de valor para um escritório:
 
 MIT. Este projeto **não é** da Receita Federal nem do Serpro. Veja [NOTICE.md](NOTICE.md) para os
 materiais de terceiros (também sob MIT).
+
+Linha de teste.
